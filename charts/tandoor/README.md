@@ -1,6 +1,6 @@
 # tandoor
 
-![Version: 1.0.0](https://img.shields.io/badge/Version-1.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.7.9](https://img.shields.io/badge/AppVersion-2.7.9-informational?style=flat-square)
+![Version: 1.2.0](https://img.shields.io/badge/Version-1.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.7.9](https://img.shields.io/badge/AppVersion-2.7.9-informational?style=flat-square)
 
 Tandoor Recipes - A recipe management application for Kubernetes
 
@@ -80,12 +80,6 @@ Tandoor Recipes - A recipe management application for Kubernetes
 | config.ldap.userSearchBaseDn | string | `""` |  |
 | config.logLevel | string | `"WARNING"` |  |
 | config.maxOwnedSpacesPrefDefault | int | `100` |  |
-| config.oidc.clientId | string | `""` |  |
-| config.oidc.clientSecret | string | object | `""` | Client Secret from your OIDC provider |
-| config.oidc.enabled | bool | `false` |  |
-| config.oidc.providerId | string | `"authentik"` |  |
-| config.oidc.providerName | string | `"Authentik"` |  |
-| config.oidc.serverUrl | string | `""` |  |
 | config.privacyUrl | string | `""` |  |
 | config.ratelimitUrlImportRequests | string | `""` |  |
 | config.remoteUserAuth | bool | `false` |  |
@@ -108,10 +102,13 @@ Tandoor Recipes - A recipe management application for Kubernetes
 | config.sessionCookieDomain | string | `""` |  |
 | config.sessionCookieName | string | `"sessionid"` |  |
 | config.shoppingMinAutosyncInterval | int | `5` |  |
-| config.socialAccountProviders | string | `""` |  |
-| config.socialDefaultAccess | int | `0` |  |
-| config.socialDefaultGroup | string | `"guest"` |  |
-| config.socialProviders | string | `""` |  |
+| config.social | object | `{"defaultAccess":false,"defaultGroup":"guest","emailAuthentication":false,"emailAuthenticationAutoConnect":false,"onlySocialAccounts":false,"providers":[]}` | Social authentication |
+| config.social.defaultAccess | string | `false` | Assign new social-login users access to the first existing space. |
+| config.social.defaultGroup | string | `"guest"` | Group to assign when defaultAccess is enabled. |
+| config.social.emailAuthentication | bool | `false` | Allow users to authenticate with a social account using their email address. |
+| config.social.emailAuthenticationAutoConnect | bool | `false` | Automatically connect social accounts when email addresses match. |
+| config.social.onlySocialAccounts | bool | `false` | Disallow local accounts and require social account authentication. |
+| config.social.providers | list | `[]` | OIDC providers; clientSecret accepts a string or {existingSecret, secretKey}. |
 | config.sortTreeByName | bool | `false` |  |
 | config.spaceDefaultAllowSharing | bool | `true` |  |
 | config.spaceDefaultMaxFiles | int | `0` |  |
