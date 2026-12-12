@@ -1,3 +1,9 @@
+{{- $socialApps := list -}}
+{{- range $index, $provider := .Values.config.social.providers -}}
+  {{- $secret := printf "$(SOCIAL_PROVIDER_CLIENT_SECRET_%d)" $index -}}
+  {{- $app := dict "provider_id" $provider.providerId "name" $provider.name "client_id" $provider.clientId "secret" $secret "settings" (dict "server_url" $provider.serverUrl) -}}
+  {{- $socialApps = append $socialApps $app -}}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -139,35 +145,35 @@ spec:
 
             # Social authentication
             - name: SOCIAL_DEFAULT_ACCESS
-              value: {{ .Values.config.socialDefaultAccess | quote }}
+              value: {{ ternary "1" "0" .Values.config.social.defaultAccess | quote }}
             - name: SOCIAL_DEFAULT_GROUP
-              value: {{ .Values.config.socialDefaultGroup | quote }}
-            {{- if or .Values.config.socialProviders .Values.config.oidc.enabled }}
+              value: {{ .Values.config.social.defaultGroup | quote }}
+            - name: SOCIALACCOUNT_ONLY
+              value: {{ ternary "1" "0" .Values.config.social.onlySocialAccounts | quote }}
+            - name: SOCIALACCOUNT_EMAIL_AUTHENTICATION
+              value: {{ ternary "1" "0" .Values.config.social.emailAuthentication | quote }}
+            - name: SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT
+              value: {{ ternary "1" "0" .Values.config.social.emailAuthenticationAutoConnect | quote }}
+            {{- if .Values.config.social.providers }}
             - name: SOCIAL_PROVIDERS
-              value: {{ .Values.config.socialProviders | default "allauth.socialaccount.providers.openid_connect" | quote }}
+              value: "allauth.socialaccount.providers.openid_connect"
+            {{- range $index, $provider := .Values.config.social.providers }}
+            {{- if not (or (kindIs "string" $provider.clientSecret) (kindIs "map" $provider.clientSecret)) }}
+            {{- fail (printf "config.social.providers[%d].clientSecret must be a string or an object containing existingSecret (and optional secretKey)" $index) }}
             {{- end }}
-            {{- if .Values.config.socialAccountProviders }}
-            - name: SOCIALACCOUNT_PROVIDERS
-              value: {{ .Values.config.socialAccountProviders | quote }}
-            {{- end }}
-
-            # OpenID Connect / OAuth configuration (e.g., Authentik, Keycloak)
-            {{- if .Values.config.oidc.enabled }}
-            {{- if not (or (kindIs "string" .Values.config.oidc.clientSecret) (kindIs "map" .Values.config.oidc.clientSecret)) }}
-            {{- fail "config.oidc.clientSecret must be a string or an object containing existingSecret (and optional secretKey)" }}
-            {{- end }}
-            - name: OIDC_CLIENT_SECRET
+            - name: {{ printf "SOCIAL_PROVIDER_CLIENT_SECRET_%d" $index }}
               valueFrom:
                 secretKeyRef:
-                  {{- if kindIs "string" .Values.config.oidc.clientSecret }}
-                  name: {{ printf "%s-secrets" (include "tandoor.fullname" .) }}
-                  key:  {{ .Values.config.oidc.clientSecret.secretKey | default "oidc-client-secret" }}
+                  {{- if kindIs "string" $provider.clientSecret }}
+                  name: {{ printf "%s-secrets" (include "tandoor.fullname" $) }}
+                  key: {{ printf "social-provider-%d-client-secret" $index }}
                   {{- else }}
-                  name: {{ required "config.oidc.clientSecret.existingSecret is required config.oidc.clientSecret is not a string" .Values.config.oidc.clientSecret.existingSecret }}
-                  key: {{ .Values.config.oidc.clientSecret.secretKey | default "oidc-client-secret" }}
+                  name: {{ required (printf "config.social.providers[%d].clientSecret.existingSecret is required when clientSecret is an object" $index) $provider.clientSecret.existingSecret }}
+                  key: {{ $provider.clientSecret.secretKey | default "client-secret" }}
                   {{- end }}
+            {{- end }}
             - name: SOCIALACCOUNT_PROVIDERS
-              value: '{"openid_connect":{"APPS":[{"provider_id":"{{ .Values.config.oidc.providerId }}","name":"{{ .Values.config.oidc.providerName }}","client_id":"{{ .Values.config.oidc.clientId }}","secret":"$(OIDC_CLIENT_SECRET)","settings":{"server_url":"{{ .Values.config.oidc.serverUrl }}"}}]}}'
+              value: {{ dict "openid_connect" (dict "APPS" $socialApps) | toJson | quote }}
             {{- end }}
 
             # Remote user authentication

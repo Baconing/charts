@@ -173,32 +173,28 @@ config:
   enablePdfExport: false
   sortTreeByName: false
 
-  # Social authentication
-  socialDefaultAccess: 0
-  socialDefaultGroup: "guest"
-  socialProviders: ""
-  # For OpenID Connect providers (like Authentik), use the socialAccountProviders field
-  # or set via env for complex JSON configurations
-  socialAccountProviders: ""
-
-  # OpenID Connect / OAuth configuration (e.g., Authentik, Keycloak, etc.)
-  # For simple single-provider OIDC setup, configure here.
-  # For complex multi-provider setups, use socialAccountProviders and extraEnvFrom.
-  oidc:
-    enabled: false
-    # Provider ID (e.g., "authentik", "keycloak")
-    providerId: "authentik"
-    # Display name shown on login page
-    providerName: "Authentik"
-    # Client ID from your OIDC provider
-    clientId: ""
-    # -- (string | object) Client Secret from your OIDC provider
-    clientSecret: ""
-      # existingSecret: ""
-      # secretKey: ""
-    # OpenID Connect well-known configuration URL
-    # e.g., https://authentik.company/application/o/<application_slug>/.well-known/openid-configuration
-    serverUrl: ""
+  # -- Social authentication
+  social:
+    # -- (bool) Assign new social-login users access to the first existing space.
+    defaultAccess: false
+    # -- (string) Group to assign when defaultAccess is enabled.
+    defaultGroup: "guest"
+    # -- (list) OIDC providers; clientSecret accepts a string or {existingSecret, secretKey}.
+    providers: []
+    # - providerId: authentik
+    #   name: Authentik
+    #   clientId: tandoor
+    #   clientSecret:
+    
+    #     existingSecret: authentik-client
+    #     secretKey: client-secret
+    #   serverUrl: https://authentik.example/application/o/tandoor/.well-known/openid-configuration
+    # -- (bool) Disallow local accounts and require social account authentication.
+    onlySocialAccounts: false
+    # -- (bool) Allow users to authenticate with a social account using their email address.
+    emailAuthentication: false
+    # -- (bool) Automatically connect social accounts when email addresses match.
+    emailAuthenticationAutoConnect: false
 
   # Remote user authentication
   remoteUserAuth: false
