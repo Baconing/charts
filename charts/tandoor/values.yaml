@@ -313,3 +313,9 @@ env: []
 extraEnvFrom: []
   # - secretRef:
   #     name: tandoor-extra-secrets
+
+# Extra init containers (optional)
+extraInitContainers: []
+  # - name: init-container
+  #   image: busybox
+  #   command: ['sh', '-c', 'echo Initializing...']

@@ -103,7 +103,7 @@ Tandoor Recipes - A recipe management application for Kubernetes
 | config.sessionCookieName | string | `"sessionid"` |  |
 | config.shoppingMinAutosyncInterval | int | `5` |  |
 | config.social | object | `{"defaultAccess":false,"defaultGroup":"guest","emailAuthentication":false,"emailAuthenticationAutoConnect":false,"onlySocialAccounts":false,"providers":[]}` | Social authentication |
-| config.social.defaultAccess | string | `false` | Assign new social-login users access to the first existing space. |
+| config.social.defaultAccess | bool | `false` | Assign new social-login users access to the first existing space. |
 | config.social.defaultGroup | string | `"guest"` | Group to assign when defaultAccess is enabled. |
 | config.social.emailAuthentication | bool | `false` | Allow users to authenticate with a social account using their email address. |
 | config.social.emailAuthenticationAutoConnect | bool | `false` | Automatically connect social accounts when email addresses match. |
@@ -126,6 +126,7 @@ Tandoor Recipes - A recipe management application for Kubernetes
 | containerSecurityContext.runAsUser | int | `0` |  |
 | env | list | `[]` |  |
 | extraEnvFrom | list | `[]` |  |
+| extraInitContainers | list | `[]` |  |
 | extraVolumeMounts | list | `[]` |  |
 | extraVolumes | list | `[]` |  |
 | fullnameOverride | string | `""` |  |
